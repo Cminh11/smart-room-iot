@@ -1,7 +1,8 @@
 """Smoke test USB Serial JSON-lines against Node 2 or the PC mock.
 
 Install:  python -m pip install pyserial
-Hardware: python tools/test_gateway_serial.py COM5
+Hardware: python tools/test_gateway_serial.py       # auto-detect
+Manual:   python tools/test_gateway_serial.py COM5
 PC mock: python tools/test_gateway_serial.py socket://127.0.0.1:7777
 
 Only the hardware run can verify ESP32 USB Serial. Never run two serial
@@ -10,11 +11,16 @@ clients against the same physical COM port simultaneously.
 import argparse
 import json
 import time
+import sys
+from pathlib import Path
 
 try:
     import serial
 except ImportError as exc:
-    raise SystemExit("Missing pyserial: python -m pip install pyserial") from exc
+    raise SystemExit("Missing pyserial: python -m pip install pyserial")
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gateway.serial_discovery import open_node_port from exc
 
 
 def wait_type(port, kind, timeout=12):
@@ -35,12 +41,11 @@ def wait_type(port, kind, timeout=12):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("port", help="COM5 or socket://127.0.0.1:7777")
+    parser.add_argument("port", nargs="?", default="auto",
+                        help="auto, COM5 or socket://127.0.0.1:7777")
     args = parser.parse_args()
-    with serial.serial_for_url(args.port, baudrate=115200, timeout=1) as port:
-        if not args.port.startswith("socket://"):
-            time.sleep(2)  # ESP32 native USB often resets when a port opens.
-            port.reset_input_buffer()
+    with open_node_port(args.port, 115200) as port:
+        print(f"Connected to {port.port}")
         first = wait_type(port, "telemetry", timeout=15)
         assert first.get("node") == "room01", first
         for next_state in (True, False):
