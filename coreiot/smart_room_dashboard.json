@@ -32,13 +32,6 @@
                   "label": "humidity",
                   "color": "#4caf50",
                   "settings": {}
-                },
-                {
-                  "name": "light",
-                  "type": "timeseries",
-                  "label": "light",
-                  "color": "#f44336",
-                  "settings": {}
                 }
               ],
               "alarmFilterConfig": {
@@ -663,8 +656,8 @@
                 "typeList": null
               },
               "dataToValue": {
-                "type": "NONE",
-                "dataToValueFunction": "/* Should return boolean value */\nreturn data;",
+                "type": "FUNCTION",
+                "dataToValueFunction": "return data === true || data === 1 || data === '1' || data === 'true';",
                 "compareToValue": 1
               }
             },
@@ -672,7 +665,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setFan",
-                "requestTimeout": 5000,
+                "requestTimeout": 15000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -693,7 +686,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setFan",
-                "requestTimeout": 5000,
+                "requestTimeout": 15000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -830,8 +823,8 @@
                 "typeList": null
               },
               "dataToValue": {
-                "type": "NONE",
-                "dataToValueFunction": "/* Should return boolean value */\nreturn data;",
+                "type": "FUNCTION",
+                "dataToValueFunction": "return data === true || data === 1 || data === '1' || data === 'true';",
                 "compareToValue": 1
               }
             },
@@ -839,7 +832,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setLight",
-                "requestTimeout": 5000,
+                "requestTimeout": 15000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -860,7 +853,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setLight",
-                "requestTimeout": 5000,
+                "requestTimeout": 15000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -978,9 +971,9 @@
               "entityAliasId": "0082599d-c648-709f-1eff-17db6f0aed3a",
               "dataKeys": [
                 {
-                  "name": "light",
-                  "type": "timeseries",
-                  "label": "Ánh sáng tương đối",
+                  "name": "sensor_ok",
+                  "type": "attribute",
+                  "label": "Sensor online (true/false)",
                   "color": "#2196f3",
                   "settings": {}
                 }
@@ -1033,7 +1026,7 @@
               "color": "rgba(0, 0, 0, 0.87)",
               "colorFunction": "var temperature = value;\nif (typeof temperature !== undefined) {\n  var percent = (temperature + 60)/120 * 100;\n  return tinycolor.mix('blue', 'red', percent).toHexString();\n}\nreturn 'blue';"
             },
-            "showDate": true,
+            "showDate": false,
             "dateFormat": {
               "format": null,
               "lastUpdateAgo": true,
@@ -1063,7 +1056,7 @@
             "autoScale": true,
             "padding": ""
           },
-          "title": "Value card",
+          "title": "Trạng thái cảm biến",
           "dropShadow": true,
           "enableFullscreen": false,
           "titleStyle": {
