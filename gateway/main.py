@@ -4,6 +4,7 @@ Node 2 -> CoreIoT : telemetry (temperature, humidity, sensor_ok, simulated) and
                     attributes (fan_state, light_state, node_online ...).
 CoreIoT -> Node 2 : RPC setFan / setLight with params 0/1 (or true/false).
 
+    python gateway/main.py                         # auto-detect Node Control
     python gateway/main.py --list-ports
     python gateway/main.py --port COM5
     python gateway/main.py --port socket://127.0.0.1:7777     # Dev1 PC mock
@@ -31,6 +32,11 @@ try:
     from serial.tools import list_ports
 except ImportError:
     raise SystemExit("Missing pyserial: python -m pip install -r gateway/requirements.txt")
+
+if __package__:
+    from .serial_discovery import open_node_port
+else:
+    from serial_discovery import open_node_port
 
 try:
     from dotenv import load_dotenv
@@ -175,13 +181,10 @@ class NodeLink:
             self.stop.wait(RECONNECT_DELAY)
 
     def _open(self):
-        port = serial.serial_for_url(self.url, baudrate=self.baud, timeout=1)
-        if not self.url.startswith("socket://"):
-            self.stop.wait(2)  # ESP32 native USB may reset when the port opens
-            port.reset_input_buffer()
+        port = open_node_port(self.url, self.baud, stop=self.stop)
         with self.write_lock:
             self.serial = port
-        logger.info("Serial connected: %s", self.url)
+        logger.info("Serial connected: %s", port.port)
         self.on_connection(True)
 
     def _close(self):
@@ -375,8 +378,8 @@ class Gateway:
 # --------------------------------------------------------------------------
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--port", default=os.getenv("SERIAL_PORT"),
-                        help="Node 2 COM port (COM5, /dev/ttyACM0) or socket://127.0.0.1:7777 for the PC mock")
+    parser.add_argument("--port", default=os.getenv("SERIAL_PORT") or "auto",
+                        help="auto (default), Node 2 COM port, or socket://127.0.0.1:7777 for the PC mock")
     parser.add_argument("--baud", type=int, default=int(os.getenv("SERIAL_BAUD", "115200")))
     parser.add_argument("--coreiot-url", default=os.getenv("COREIOT_URL", DEFAULT_COREIOT_URL))
     parser.add_argument("--list-ports", action="store_true", help="List serial ports and exit")
@@ -386,8 +389,6 @@ def main():
         for port in list_ports.comports():
             print(f"{port.device}\t{port.description}")
         return
-    if not args.port:
-        parser.error("--port is required (or set SERIAL_PORT); use --list-ports to find it")
 
     token = os.getenv("COREIOT_DEVICE_TOKEN", "").strip()
     if not token or token == "replace-me":
