@@ -17,10 +17,10 @@ from pathlib import Path
 try:
     import serial
 except ImportError as exc:
-    raise SystemExit("Missing pyserial: python -m pip install pyserial")
+    raise SystemExit("Missing pyserial: python -m pip install pyserial") from exc
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gateway.serial_discovery import open_node_port from exc
+from gateway.serial_discovery import open_node_port
 
 
 def wait_type(port, kind, timeout=12):
