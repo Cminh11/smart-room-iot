@@ -10,9 +10,8 @@ namespace smartroom {
 
 class RoomState {
 public:
-    // Reject corrupt packets and duplicate/out-of-order packets while the link is fresh.
-    bool acceptSensor(const SensorPacket& packet, uint32_t now_ms,
-                      uint32_t resync_timeout_ms = 15000) {
+    // Returns false for corrupt, duplicate or out-of-order ESP-NOW packets.
+    bool acceptSensor(const SensorPacket& packet, uint32_t now_ms) {
         if (packet.magic != SENSOR_MAGIC || packet.valid > 1 ||
             packet.simulated > 1 || packet.reserved != 0 ||
             packet.sequence == 0) {
@@ -25,12 +24,8 @@ public:
              packet.humidity < 0.0f || packet.humidity > 100.0f)) {
             return false;
         }
-        // A restarted sensor begins again at sequence 1. After a receive timeout,
-        // establish a new baseline rather than waiting for the old sequence.
-        // Rejected packets must not extend this timeout. Unsigned age handles millis wrap.
-        const bool link_fresh = seen_ &&
-            static_cast<uint32_t>(now_ms - received_at_ms_) < resync_timeout_ms;
-        if (link_fresh && static_cast<int32_t>(packet.sequence - last_.sequence) <= 0) {
+        // Signed modular difference allows sequence wrap-around safely.
+        if (seen_ && static_cast<int32_t>(packet.sequence - last_.sequence) <= 0) {
             return false;
         }
         last_ = packet;
