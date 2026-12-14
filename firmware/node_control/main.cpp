@@ -665,7 +665,7 @@ void loop() {
         xQueueReceive(packetQueue, &packet, 0) == pdTRUE
     ) {
 
-        if (state.acceptSensor(packet, millis(), control_config::SENSOR_TIMEOUT_MS)) {
+        if (state.acceptSensor(packet, millis())) {
             ++receivedPackets;
         } else {
             ++rejectedPackets;
