@@ -1,0 +1,17 @@
+Dev 1 local test record (generated 2026-11-26)
+
+Command: python -m unittest discover -s tests -v
+Environment: host Python with g++ available; no Yolo UNO boards attached.
+
+12 tests passed:
+- 11 PC mock device contract tests: HTTP status/dashboard/control, validation,
+  TCP telemetry/command/ACK/errors and oversized line recovery.
+- 1 native C++ test for RoomState: invalid/duplicate packets, timeout,
+  sensor flags, sequence rollover, and fan/light state control.
+
+Test limitations:
+- This session did NOT have PlatformIO, ESP32 toolchains or hardware attached,
+  so the updated firmware has NOT been cross-compiled/flashed here.
+- This record does not prove ESP-NOW or on-device web-server functionality.
+- Build the code on the user's Windows PlatformIO setup and then verify
+  actual Yolo UNO devices after borrowing the kits.
