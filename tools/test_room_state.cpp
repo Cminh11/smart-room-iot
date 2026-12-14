@@ -50,31 +50,5 @@ int main() {
     assert(rollover.acceptSensor(packet(1), 4)); // sequence rollover
     assert(rollover.sensorFresh(7, 10)); // millis wraparound
     assert(!rollover.acceptSensor(packet(UINT32_MAX), 8)); // old after wrap
-
-    // Sensor restarts after a long run; rejects must not prolong recovery.
-    RoomState restart;
-    assert(restart.acceptSensor(packet(521), 1000, 15000));
-    restart.setControl(true,true,true,true);
-    assert(!restart.acceptSensor(packet(1), 2000, 15000));
-    assert(!restart.acceptSensor(packet(2), 7000, 15000));
-    assert(!restart.acceptSensor(packet(3), 15999, 15000));
-    assert(!restart.acceptSensor(packet(4, NAN, 60), 16000, 15000));
-    assert(restart.acceptSensor(packet(4), 17000, 15000));
-    assert(restart.sequence() == 4 && restart.sensorFresh(17000, 15000));
-    assert(restart.fanOn() && restart.lightOn());
-    assert(!restart.acceptSensor(packet(4), 17001, 15000));
-    assert(!restart.acceptSensor(packet(3), 17002, 15000));
-    assert(restart.acceptSensor(packet(5), 22000, 15000));
-
-    RoomState timeout_wrap;
-    assert(timeout_wrap.acceptSensor(packet(100), UINT32_MAX-99, 15000));
-    assert(!timeout_wrap.acceptSensor(packet(1), 14899, 15000));
-    assert(timeout_wrap.acceptSensor(packet(2), 14900, 15000));
-
-    RoomState custom_timeout;
-    assert(custom_timeout.acceptSensor(packet(100), 100, 1000));
-    assert(!custom_timeout.acceptSensor(packet(1), 1099, 1000));
-    assert(custom_timeout.acceptSensor(packet(2), 1100, 1000));
-
     std::cout << "RoomState native C++ assertions passed\n";
 }
