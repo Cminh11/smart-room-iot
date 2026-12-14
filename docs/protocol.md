@@ -8,6 +8,7 @@ This document describes the current Dev1 firmware contract for integration with 
 - UTF-8 JSON Lines: one JSON object per line, terminated by LF. CR is ignored by the firmware. Maximum incoming line length: 255 bytes excluding CR/LF.
 - Use the currently detected COM port; do not hardcode a machine-specific port. Only one application may open the physical port at a time. Close PlatformIO Monitor before running Gateway.
 - Node 1 uses ESP-NOW channel 1 to send sensor packets to Node 2; the Gateway does not connect directly to Node 1.
+- Node 2 rejects duplicate/out-of-order sequence numbers while the elapsed time since the last accepted packet is less than the configured sensor timeout (default 15000 ms). Once the timeout elapses, the next structurally valid packet establishes a new sequence baseline, allowing Node 1 to reboot independently. Rejections do not extend the timeout. A packet with valid=0 still reports a sensor error. This is timeout-based recovery, not replay protection; the wire format remains unchanged.
 
 ## Node 2 -> Gateway: telemetry
 
