@@ -5,7 +5,7 @@
   "mobileHide": false,
   "mobileOrder": null,
   "configuration": {
-    "description": "Giám sát nhiệt độ, độ ẩm, ánh sáng và điều khiển quạt, đèn qua smart-room-gateway.",
+    "description": "Monitor temperature and humidity and control the fan and light via smart-room-gateway.",
     "widgets": {
       "6db52f9b-e53a-1b05-e184-ed4bd099a92b": {
         "typeFullFqn": "system.coreiot_smart_home.room_climate",
@@ -46,7 +46,7 @@
           "color": "rgba(0, 0, 0, 0.87)",
           "padding": "0px",
           "settings": {
-            "title": "Nhiệt độ và độ ẩm",
+            "title": "Temperature and Humidity",
             "tempKey": "temperature",
             "humKey": "humidity",
             "co2Key": "co2",
@@ -82,7 +82,7 @@
                 {
                   "name": "temperature",
                   "type": "timeseries",
-                  "label": "Nhiệt độ (°C)",
+                  "label": "Temperature (°C)",
                   "color": "#2196f3",
                   "settings": {
                     "yAxisId": "default",
@@ -163,7 +163,7 @@
                 {
                   "name": "humidity",
                   "type": "timeseries",
-                  "label": "Độ ẩm (%)",
+                  "label": "Humidity (%)",
                   "color": "#4caf50",
                   "settings": {
                     "yAxisId": "axis1",
@@ -238,7 +238,8 @@
                   "aggregationType": null,
                   "funcBody": null,
                   "usePostProcessing": null,
-                  "postFuncBody": null
+                  "postFuncBody": null,
+                  "units": null
                 }
               ],
               "alarmFilterConfig": {
@@ -573,7 +574,7 @@
             "tooltipHideZeroValues": null,
             "tooltipStackedShowTotal": false
           },
-          "title": "Lịch sử nhiệt độ và độ ẩm",
+          "title": "Temperature and Humidity History",
           "dropShadow": true,
           "enableFullscreen": true,
           "titleStyle": null,
@@ -656,8 +657,8 @@
                 "typeList": null
               },
               "dataToValue": {
-                "type": "FUNCTION",
-                "dataToValueFunction": "return data === true || data === 1 || data === '1' || data === 'true';",
+                "type": "NONE",
+                "dataToValueFunction": "/* Should return boolean value */\nreturn data;",
                 "compareToValue": 1
               }
             },
@@ -665,7 +666,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setFan",
-                "requestTimeout": 15000,
+                "requestTimeout": 8000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -686,7 +687,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setFan",
-                "requestTimeout": 15000,
+                "requestTimeout": 8000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -753,7 +754,7 @@
             },
             "padding": "12px"
           },
-          "title": "Quạt",
+          "title": "Fan",
           "dropShadow": true,
           "enableFullscreen": false,
           "widgetStyle": {},
@@ -823,8 +824,8 @@
                 "typeList": null
               },
               "dataToValue": {
-                "type": "FUNCTION",
-                "dataToValueFunction": "return data === true || data === 1 || data === '1' || data === 'true';",
+                "type": "NONE",
+                "dataToValueFunction": "/* Should return boolean value */\nreturn data;",
                 "compareToValue": 1
               }
             },
@@ -832,7 +833,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setLight",
-                "requestTimeout": 15000,
+                "requestTimeout": 8000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -853,7 +854,7 @@
               "action": "EXECUTE_RPC",
               "executeRpc": {
                 "method": "setLight",
-                "requestTimeout": 15000,
+                "requestTimeout": 8000,
                 "requestPersistent": false,
                 "persistentPollingInterval": 1000
               },
@@ -920,7 +921,7 @@
             },
             "padding": "12px"
           },
-          "title": "Đèn",
+          "title": "Light",
           "dropShadow": true,
           "enableFullscreen": false,
           "widgetStyle": {},
@@ -957,155 +958,6 @@
         "row": 0,
         "col": 0,
         "id": "8584cc83-a528-cebb-a5c1-d5f95130c80f"
-      },
-      "eb5fa5de-e5ac-5bfd-d499-28085f0b5163": {
-        "typeFullFqn": "system.cards.value_card",
-        "type": "latest",
-        "sizeX": 3,
-        "sizeY": 3,
-        "config": {
-          "datasources": [
-            {
-              "type": "entity",
-              "name": "",
-              "entityAliasId": "0082599d-c648-709f-1eff-17db6f0aed3a",
-              "dataKeys": [
-                {
-                  "name": "sensor_ok",
-                  "type": "attribute",
-                  "label": "Sensor online (true/false)",
-                  "color": "#2196f3",
-                  "settings": {}
-                }
-              ],
-              "alarmFilterConfig": {
-                "statusList": [
-                  "ACTIVE"
-                ]
-              }
-            }
-          ],
-          "showTitle": false,
-          "backgroundColor": "rgba(0, 0, 0, 0)",
-          "color": "rgba(0, 0, 0, 0.87)",
-          "padding": "0px",
-          "settings": {
-            "labelPosition": "top",
-            "layout": "square",
-            "showLabel": true,
-            "labelFont": {
-              "family": "Roboto",
-              "size": 16,
-              "sizeUnit": "px",
-              "style": "normal",
-              "weight": "500"
-            },
-            "labelColor": {
-              "type": "constant",
-              "color": "rgba(0, 0, 0, 0.87)",
-              "colorFunction": "var temperature = value;\nif (typeof temperature !== undefined) {\n  var percent = (temperature + 60)/120 * 100;\n  return tinycolor.mix('blue', 'red', percent).toHexString();\n}\nreturn 'blue';"
-            },
-            "showIcon": false,
-            "iconSize": 40,
-            "iconSizeUnit": "px",
-            "icon": "thermostat",
-            "iconColor": {
-              "type": "constant",
-              "color": "#5469FF",
-              "colorFunction": "var temperature = value;\nif (typeof temperature !== undefined) {\n  var percent = (temperature + 60)/120 * 100;\n  return tinycolor.mix('blue', 'red', percent).toHexString();\n}\nreturn 'blue';"
-            },
-            "valueFont": {
-              "family": "Roboto",
-              "size": 52,
-              "sizeUnit": "px",
-              "style": "normal",
-              "weight": "500"
-            },
-            "valueColor": {
-              "type": "constant",
-              "color": "rgba(0, 0, 0, 0.87)",
-              "colorFunction": "var temperature = value;\nif (typeof temperature !== undefined) {\n  var percent = (temperature + 60)/120 * 100;\n  return tinycolor.mix('blue', 'red', percent).toHexString();\n}\nreturn 'blue';"
-            },
-            "showDate": false,
-            "dateFormat": {
-              "format": null,
-              "lastUpdateAgo": true,
-              "custom": false
-            },
-            "dateFont": {
-              "family": "Roboto",
-              "size": 12,
-              "sizeUnit": "px",
-              "style": "normal",
-              "weight": "500"
-            },
-            "dateColor": {
-              "type": "constant",
-              "color": "rgba(0, 0, 0, 0.38)",
-              "colorFunction": "var temperature = value;\nif (typeof temperature !== undefined) {\n  var percent = (temperature + 60)/120 * 100;\n  return tinycolor.mix('blue', 'red', percent).toHexString();\n}\nreturn 'blue';"
-            },
-            "background": {
-              "type": "color",
-              "color": "#fff",
-              "overlay": {
-                "enabled": false,
-                "color": "rgba(255,255,255,0.72)",
-                "blur": 3
-              }
-            },
-            "autoScale": true,
-            "padding": ""
-          },
-          "title": "Trạng thái cảm biến",
-          "dropShadow": true,
-          "enableFullscreen": false,
-          "titleStyle": {
-            "fontSize": "16px",
-            "fontWeight": 400
-          },
-          "units": "%",
-          "decimals": 0,
-          "showLegend": false,
-          "widgetStyle": {},
-          "actions": {},
-          "configMode": "basic",
-          "margin": "0px",
-          "borderRadius": "0px",
-          "widgetCss": "",
-          "pageSize": 1024,
-          "noDataDisplayMessage": "",
-          "showTitleIcon": false,
-          "titleTooltip": "",
-          "titleFont": {
-            "size": 12,
-            "sizeUnit": "px",
-            "family": null,
-            "weight": null,
-            "style": null,
-            "lineHeight": "1.6"
-          },
-          "titleIcon": "",
-          "iconColor": "rgba(0, 0, 0, 0.87)",
-          "iconSize": "14px",
-          "timewindowStyle": {
-            "showIcon": true,
-            "iconSize": "14px",
-            "icon": "query_builder",
-            "iconPosition": "left",
-            "font": {
-              "size": 12,
-              "sizeUnit": "px",
-              "family": null,
-              "weight": null,
-              "style": null,
-              "lineHeight": "1"
-            },
-            "color": null
-          }
-        },
-        "row": 0,
-        "col": 0,
-        "id": "eb5fa5de-e5ac-5bfd-d499-28085f0b5163"
       }
     },
     "states": {
@@ -1118,33 +970,27 @@
               "6db52f9b-e53a-1b05-e184-ed4bd099a92b": {
                 "sizeX": 6,
                 "sizeY": 3,
-                "row": 0,
-                "col": 0
+                "row": 6,
+                "col": 18
               },
               "d13d1677-57b0-8cba-2762-c64aeb607c67": {
-                "sizeX": 24,
-                "sizeY": 10,
+                "sizeX": 18,
+                "sizeY": 9,
                 "mobileHeight": null,
-                "row": 3,
+                "row": 0,
                 "col": 0
               },
               "5eddb4aa-c6ea-a1a4-d139-50d1c102369d": {
                 "sizeX": 6,
                 "sizeY": 3,
                 "row": 0,
-                "col": 12
+                "col": 18
               },
               "8584cc83-a528-cebb-a5c1-d5f95130c80f": {
                 "sizeX": 6,
                 "sizeY": 3,
-                "row": 0,
+                "row": 3,
                 "col": 18
-              },
-              "eb5fa5de-e5ac-5bfd-d499-28085f0b5163": {
-                "sizeX": 6,
-                "sizeY": 3,
-                "row": 0,
-                "col": 6
               }
             },
             "gridSettings": {
@@ -1178,7 +1024,7 @@
       "selectedTab": 0,
       "realtime": {
         "realtimeType": 0,
-        "timewindowMs": 3600000
+        "timewindowMs": 120000
       },
       "aggregation": {
         "type": "NONE",
