@@ -8,7 +8,7 @@ A two-member project using two Yolo:UNO ESP32-S3 boards, a Python PC gateway and
 
 The firmware and gateway are the demo-tested baseline ([4b6686d](https://github.com/Cminh11/smart-room-iot/commit/4b6686d4260c50902eaff3541a719dc94fddb52b)). The team completed a hardware demonstration of the main functions. This submission retains that implementation, including its documented limitations; an unverified reconnect patch was reverted. No further functional changes are planned for the submission.
 
-**Configuration status:** the repository contains a dashboard export, but the final live dashboard (including threshold settings), RuleChain, Device Profile, template details and notification configuration from the cloud-side owner have not yet been archived/verified here. See [CoreIOT exports](coreiot/README.md). The live cloud configuration is required for an exact reproduction of the demonstration. Documentation and final configuration/evidence may be added without changing the frozen firmware or gateway.
+**Configuration status:** four Dev2 JSON exports are archived under [coreiot/](coreiot/README.md): the revised post-demo dashboard, default device profile, RuleChain and notification template. Notification rule and recipient settings are not included. The dashboard revision has not been hardware-tested after export; the frozen firmware and gateway are unchanged.
 
 ## Architecture
 
@@ -80,7 +80,10 @@ gateway/
   .env.example
   test_gateway_e2e.py
 coreiot/
-  smart_room_dashboard.json  Existing dashboard export
+  smart_room_dashboard.json  Revised dashboard export (4 widgets)
+  default_device_profile.json
+  root_rule_chain.json
+  smart_room_notification_template.json
   README.md          Export status and import notes
 docs/
   protocol.md        Serial protocol and local HTTP endpoints
@@ -152,10 +155,10 @@ Use `pio device list` or the VS Code PlatformIO Device list and `--upload-port C
 
 ### 4. CoreIOT setup
 
-1. Create/select the CoreIOT device used by the PC gateway and obtain its device access token. Use the profile/template configured for the project if available.
+1. Import or configure the supplied default device profile and create/select the CoreIOT device named `smart-room-gateway`. Obtain its device access token locally.
 2. Import `coreiot/smart_room_dashboard.json`. Rebind the `Smart Room Gateway` entity alias to your own device ID; the existing export references the original device.
 3. Configure telemetry keys `temperature`, `humidity`, `sensor_ok`, `simulated` and device state attributes `fan_state`, `light_state`, `sensor_ok`, `simulated`, `node_online` (published as client-side attributes through the device API; configure dashboard data sources accordingly). Use RPC methods `setFan` and `setLight`, with boolean or integer 0/1 parameters. The gateway maps states to integer 0/1 attributes.
-4. Restore the actual RuleChain, threshold values and notification rule/recipient configuration supplied by Dev2. Until the final exports or setup details are provided, these cloud features cannot be reproduced exactly from the repository alone. Test with a safe temporary threshold and restore it afterwards.
+4. Import the supplied RuleChain and ensure device telemetry is routed to it. The hot filter triggers above 29 °C, creating a CRITICAL High Temperature alarm and sending `setFan(1)` on alarm creation. The cool filter clears at or below 28 °C for `smart-room-gateway`, sending `setFan(0)` on clearing. The notification template enables WEB and EMAIL; configure the alarm notification rule, recipients and mail delivery separately. See the CoreIOT README for scope and import cautions.
 
 See [CoreIOT export notes](coreiot/README.md) for status. Do not expose tokens, private recipient data or passwords in screenshots or commits.
 
@@ -231,7 +234,7 @@ The first command includes mock HTTP/TCP tests and an optional native C++ test (
 - **ESP-NOW:** broadcast is unencrypted and there is no application-layer ACK/retransmission mechanism. A subsequent valid packet can replace lost readings. `rx_rejected` is not an RF loss count.
 - **Serial:** only one application may own the COM port. Auto detection is limited to native Espressif USB ports; manual selection is supported. Simultaneous local and remote commands can complicate ACK matching because serial ACKs do not have request IDs.
 - **Prototype scope:** one room, one sensor node and one control node; no independent actuator feedback, calibrated accuracy/latency guarantees or production security validation. The motor without a blade is not evidence of cooling.
-- **Cloud reproduction:** the final threshold, RuleChain and notification settings are external to the source code and need the actual cloud export/configuration.
+- **Cloud reproduction:** the four supplied exports are included, but the notification rule and recipients must be configured separately. Import and live execution of the revised exports were not rerun after freeze. The hot filter does not restrict device name, whereas the cool filter does; use an isolated project tenant or review scope before deploying.
 
 ## Credentials and submission
 
