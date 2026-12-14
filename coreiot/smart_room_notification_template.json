@@ -1,0 +1,28 @@
+{
+  "name": "Smart Room - High Temperature",
+  "notificationType": "ALARM",
+  "configuration": {
+    "deliveryMethodsTemplates": {
+      "WEB": {
+        "method": "WEB",
+        "enabled": true,
+        "subject": "Hot Day",
+        "body": "Room too hot: ${alarmType}, Type ${alarmSeverity}",
+        "additionalConfig": {
+          "icon": {
+            "enabled": false
+          },
+          "actionButtonConfig": {
+            "enabled": false
+          }
+        }
+      },
+      "EMAIL": {
+        "method": "EMAIL",
+        "enabled": true,
+        "subject": "Hot Day",
+        "body": "<p>Room too hot: ${alarmType}, Type ${alarmSeverity}</p>"
+      }
+    }
+  }
+}
